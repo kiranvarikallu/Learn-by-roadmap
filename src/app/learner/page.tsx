@@ -18,6 +18,7 @@ type RoadmapStep = {
   id: string;
   title: string;
   details: string;
+  videoUrl?: string;
 };
 
 type Roadmap = {
@@ -119,7 +120,13 @@ async function loadRoadmaps(): Promise<Roadmap[]> {
       title: data.title ?? "",
       description: data.description ?? "",
       videoUrl: data.videoUrl ?? "",
-      steps: (data.steps as RoadmapStep[] | undefined) ?? [],
+      steps:
+        (data.steps as any[] | undefined)?.map((step: any, index: number) => ({
+          id: step.id ?? String(index + 1),
+          title: step.title ?? "",
+          details: step.details ?? "",
+          videoUrl: step.videoUrl ?? "",
+        })) ?? [],
     });
   });
 
@@ -388,31 +395,51 @@ export default function LearnerDashboard() {
                                     </p>
                                     <div className="overflow-x-auto pb-2">
                                       <div className="flex items-center gap-6 min-w-max">
-                                        {roadmap.steps.map((step, index) => (
-                                          <div
-                                            key={step.id}
-                                            className="flex flex-col items-center"
-                                          >
-                                            <div className="flex items-center">
-                                              {index > 0 && (
-                                                <div className="w-10 h-px bg-sky-200" />
-                                              )}
-                                              <div className="h-7 w-7 rounded-full border-2 border-sky-600 bg-white flex items-center justify-center text-[10px] font-semibold text-sky-700 shadow-sm">
-                                                {index + 1}
+                                        {roadmap.steps.map((step, index) => {
+                                          const hasVideo =
+                                            !!step.videoUrl && step.videoUrl.trim() !== "";
+                                          return (
+                                            <button
+                                              key={step.id}
+                                              type="button"
+                                              disabled={!hasVideo}
+                                              onClick={() => {
+                                                if (!hasVideo) return;
+                                                if (typeof window !== "undefined") {
+                                                  window.open(
+                                                    step.videoUrl!,
+                                                    "_blank",
+                                                    "noopener,noreferrer",
+                                                  );
+                                                }
+                                              }}
+                                              className={`flex flex-col items-center rounded-md px-2 py-1 transition ${
+                                                hasVideo
+                                                  ? "hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                                                  : "cursor-not-allowed opacity-50"
+                                              }`}
+                                            >
+                                              <div className="flex items-center">
+                                                {index > 0 && (
+                                                  <div className="w-10 h-px bg-sky-200" />
+                                                )}
+                                                <div className="h-7 w-7 rounded-full border-2 border-sky-600 bg-white flex items-center justify-center text-[10px] font-semibold text-sky-700 shadow-sm">
+                                                  {index + 1}
+                                                </div>
                                               </div>
-                                            </div>
-                                            <div className="mt-2 w-28 text-center">
-                                              <p className="text-[11px] font-medium text-slate-800 truncate">
-                                                {step.title}
-                                              </p>
-                                              {step.details && (
-                                                <p className="text-[10px] text-slate-500 mt-0.5">
-                                                  {step.details}
+                                              <div className="mt-2 w-28 text-center">
+                                                <p className="text-[11px] font-medium text-slate-800 truncate">
+                                                  {step.title}
                                                 </p>
-                                              )}
-                                            </div>
-                                          </div>
-                                        ))}
+                                                {step.details && (
+                                                  <p className="text-[10px] text-slate-500 mt-0.5">
+                                                    {step.details}
+                                                  </p>
+                                                )}
+                                              </div>
+                                            </button>
+                                          );
+                                        })}
                                       </div>
                                     </div>
                                   </div>

@@ -29,6 +29,7 @@ type RoadmapStep = {
   id: string;
   title: string;
   details: string;
+  videoUrl?: string;
 };
 
 type Roadmap = {
@@ -89,7 +90,7 @@ export default function CreatorDashboard() {
   const [description, setDescription] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [steps, setSteps] = useState<RoadmapStep[]>([
-    { id: "1", title: "Step 1", details: "" },
+    { id: "1", title: "Step 1", details: "", videoUrl: "" },
   ]);
   const [videoFileName, setVideoFileName] = useState("");
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
@@ -142,7 +143,7 @@ export default function CreatorDashboard() {
     setTitle("");
     setDescription("");
     setVideoUrl("");
-    setSteps([{ id: "1", title: "Step 1", details: "" }]);
+    setSteps([{ id: "1", title: "Step 1", details: "", videoUrl: "" }]);
     setVideoFileName("");
     setEditingRoadmapId(null);
 
@@ -215,7 +216,7 @@ export default function CreatorDashboard() {
     setSteps(
       roadmap.steps && roadmap.steps.length > 0
         ? roadmap.steps
-        : [{ id: "1", title: "Step 1", details: "" }],
+        : [{ id: "1", title: "Step 1", details: "", videoUrl: "" }],
     );
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -333,7 +334,8 @@ export default function CreatorDashboard() {
                 </label>
                 <p className="text-[11px] text-slate-500 mb-2">
                   Add clear steps for learners. These will be shown as a visual
-                  timeline (Step 1, Step 2, ...).
+                  timeline (Step 1, Step 2, ...). Each step can also have its own
+                  video link.
                 </p>
 
                 <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
@@ -374,6 +376,23 @@ export default function CreatorDashboard() {
                           placeholder="Short details for this step"
                           className="w-full rounded-md border border-slate-200 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500 resize-none"
                         />
+                        <input
+                          type="url"
+                          value={step.videoUrl ?? ""}
+                          onChange={(e) => {
+                            const next = [...steps];
+                            next[index] = {
+                              ...next[index],
+                              videoUrl: e.target.value,
+                            };
+                            setSteps(next);
+                          }}
+                          placeholder="Optional: video URL for this step (YouTube or direct link)"
+                          className="w-full rounded-md border border-slate-200 px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500"
+                        />
+                        <p className="text-[10px] text-slate-500">
+                          Learners will be able to click this step to open its video.
+                        </p>
                       </div>
                     </div>
                   ))}

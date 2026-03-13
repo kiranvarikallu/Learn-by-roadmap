@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+1: WHAT IS DOCKER ?
+ANS: DOCKER is a platform which is used to build and run an image and also push our container into registry containers like DOCKERHUB
+2 : What is CONTAINERIZATION ?
+ANS : It is a software development method that packs application code and dependencies and configurations in single Dockerfile and it is very Lightweight.
 
-## Getting Started
 
-First, run the development server:
+                 Deploy NEXTJS webapp with containerization using Docker
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+STEP 1:
+       Open aws console account lauch instance with instance Type t3.small and AMI - Ubuntu reamaining as it is.
+STEP 2:
+      IN SECURITY Edit Inbound rules and add rule with TCP 3000 and 0.0.0.0/0 Then click SAVE
+STEP 3:
+     NOW OPEN UR SHELL LIKE Ubuntu OR GIT connect to that instance with:
+        cd <keypair path>
+       THEN  RUN:  ssh -i <keyname> <ubuntu>@ipv4
+STEP 4:
+     Now type command "sudo apt update"
+     then run "sudo apt install docker.io -y"    -----------TO INSTALL DOCKER
+STEP 5:
+    THEN RUN : "docker --version"
+               "sudo systemctl status docker"
+STEP 6:
+    if status is inactive only run step 6 else skip this
+    THEN RUN : "sudo systemctl start docker"
+STEP 7:
+      nano Dockerfile        ------it creates dockerfile and open it ('D' must be capital)
+paste this:
+    FROM node:20
+     WORKDIR /app
+     COPY package*.json ./
+     RUN npm install
+     COPY . .
+     RUN npm run build
+    EXPOSE 3000
+    CMD ["npm", "start"]
+    
+CLICK CTRL+X           --------------to save
+THEN Y                  ------------to exit
+STEP 8:
+     nano .dockerignore          ----------it creates ignore file to ignore copy the files which is not required
+Then paste:
+     node_modules
+      .next
+     npm-debug.log
+CLICK CTRL+X and Y
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+STEP 9:
+  RUN THIS:  docker build -t nextjs-app .         -------- it is for build the image 
+    You success only correctly build 
+STEP 10:
+   RUN THIS :  docker run -d -p 3000:3000 nextjs-app 
+     
+Step 11:
+    Run:  sudo docker ps             --------- To check is containers 
+STEP 12:
+    OPEN EDGE THEN RUN IN SEARCH :
+                       http://<ipv4>:3000
+              YOU SUCCESSFULLY DEPLOY APLICATION IN DOCKER
+                       
+    
+    
+     
+ 
